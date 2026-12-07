@@ -123,11 +123,12 @@ linux_handle_power_suspend_event(void *arg __unused, enum power_stype stype)
 	switch (stype) {
 	case POWER_STYPE_SUSPEND_TO_IDLE:
 		/*
-		 * XXX: obiwac Not 100% sure this is correct, but
-		 * acpi_target_sleep_state does seem to be set to
-		 * ACPI_STATE_S3 during suspend-to-idle (aka s2idle) on Linux.
+		 * During suspend-to-idle (s2idle / S0ix) the system stays in
+		 * ACPI S0; Linux keeps acpi_target_sleep_state at ACPI_STATE_S0
+		 * and drivers (such as i915 and xe) check
+		 * acpi_target_system_state() < ACPI_STATE_S3 to detect s2idle.
 		 */
-		linux_acpi_target_sleep_state = ACPI_STATE_S3;
+		linux_acpi_target_sleep_state = ACPI_STATE_S0;
 		pm_suspend_target_state = PM_SUSPEND_TO_IDLE;
 		break;
 	case POWER_STYPE_FW_SUSPEND:
